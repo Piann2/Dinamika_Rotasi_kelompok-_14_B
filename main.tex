@@ -1,0 +1,943 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+\begin{center}
+    
+\textbf{Analisis Pengaruh Variasi Jumlah Bilah terhadap Kecepatan Sudut
+dan Torsi pada Kincir Angin}
+
+\textbf{Favian Dzaki Ardana Irawan, Bintang Mayhendra Susanto}
+
+\emph{Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut
+Teknologi Sepuluh Nopember, Surabaya 6011, Indonesia}
+
+\emph{Email :
+\href{mailto:faviandzaki2008@gmail.com}{\nolinkurl{faviandzaki2008@gmail.com}};
+\href{mailto:mayhendrabintang@gmail.com}{\nolinkurl{mayhendrabintang@gmail.com}}}
+\end{center}
+
+Abstrak---Penelitian ini menganalisis pengaruh variasi jumlah bilah dan
+kecepatan angin terhadap respons kecepatan sudut dan torsi aerodinamis
+pada model turbin angin sumbu horizontal (HAWT). Tiga konfigurasi rotor,
+yaitu 3, 4, dan 6 bilah, disimulasikan pada tiga kecepatan angin, yaitu
+5, 7, dan 10 m/s, selama 60 s dengan langkah waktu 0,01 s. Dinamika
+rotasi dirumuskan berdasarkan Hukum II Newton untuk rotasi, dengan torsi
+aerodinamis sebagai fungsi tip-speed ratio dan jumlah bilah serta rugi
+mekanis berupa torsi gesek dan redaman viskos. Persamaan diselesaikan
+menggunakan metode Runge--Kutta orde empat (RK4) pada Python melalui
+antarmuka GUI Tkinter, sedangkan GNUplot digunakan untuk visualisasi
+data. MATLAB dengan solver ode45 digunakan sebagai pembanding numerik.
+Pada V = 5 m/s, kecepatan sudut akhir untuk 3, 4, dan 6 bilah
+berturut-turut adalah \(15,2671;\ 32,7432;\) dan \(25,1793\ rad/s\).
+Pada V = 10 m/s, konfigurasi 3 bilah mencapai kecepatan sudut akhir
+tertinggi, yaitu 81,2378 rad/s, sedangkan torsi maksimum tertinggi
+diperoleh konfigurasi 6 bilah sebesar 24,4376 N·m. Hasil merupakan
+keluaran model parametrik dan belum menjadi validasi eksperimental.
+
+Kata Kunci---HAWT, jumlah bilah, dinamika rotasi, torsi aerodinamis,
+kecepatan sudut, RK4, Python, GNUplot, MATLAB.
+
+\textbf{I. PENDAHULUAN}
+
+Energi angin merupakan sumber energi terbarukan yang dapat dikonversi
+menjadi energi mekanik melalui rotor turbin. Pada turbin angin sumbu
+horizontal (Horizontal Axis Wind Turbine/HAWT), sumbu rotor sejajar
+dengan arah aliran angin. Gaya aerodinamis pada bilah menghasilkan
+komponen gaya tangensial yang membangkitkan torsi pada poros. Kinerja
+rotor tidak hanya ditentukan oleh kecepatan angin, tetapi juga bentuk
+bilah, sudut pitch, tip-speed ratio, serta konfigurasi jumlah bilah
+{[}1{]}, {[}3{]}.
+
+Jumlah bilah berkaitan dengan solidity dan distribusi gaya aerodinamis.
+Eltayesh dkk. membandingkan rotor 3, 5, dan 6 bilah melalui pengujian
+terowongan angin serta simulasi numerik, dan melaporkan bahwa
+konfigurasi tiga bilah memiliki koefisien daya maksimum sekitar 2\% dan
+4\% lebih tinggi daripada konfigurasi lima dan enam bilah pada model
+yang diuji {[}1{]}. Vedovelli dkk. mengkaji respons dinamis rotor kecil
+dengan tiga dan lima bilah pada masukan angin berubah, serta menunjukkan
+bahwa jumlah bilah memengaruhi kemampuan rotor mengikuti perubahan angin
+dan rentang kecepatan putarnya {[}2{]}. Hasil tersebut menegaskan bahwa
+penambahan bilah tidak otomatis meningkatkan seluruh indikator performa
+secara bersamaan.
+
+Penelitian ini membatasi objek pada model rotor HAWT dengan 3, 4, dan 6
+bilah serta tiga kecepatan angin, yaitu 5, 7, dan 10 m/s. Pertanyaan
+penelitian adalah bagaimana variasi jumlah bilah dan kecepatan angin
+memengaruhi respons kecepatan sudut dan torsi aerodinamis ketika
+geometri serta parameter mekanis dijaga sama. Model utama dihitung
+menggunakan Python dengan metode RK4 dan divisualisasikan melalui
+GNUplot yang terintegrasi dengan GUI. MATLAB digunakan sebagai
+pembanding numerik melalui solver ode45. Hasil dibatasi pada rentang
+konfigurasi dan kondisi simulasi tersebut dan tidak dimaksudkan untuk
+mewakili seluruh kondisi operasi turbin.
+
+Berdasarkan kajian tersebut, masih diperlukan pembahasan yang secara
+terkontrol mempertemukan pengaruh konfigurasi jumlah bilah dan kecepatan
+angin pada satu model dinamika rotasi. Perbandingan jumlah bilah saja
+belum cukup untuk menjelaskan apakah urutan kinerja antarkonfigurasi
+tetap sama ketika kondisi angin berubah. Karena itu, penelitian ini
+menyusun matriks kombinasi 3 × 3 agar setiap konfigurasi rotor
+dibandingkan pada kondisi angin yang sama. Kesenjangan yang dituju
+bersifat analitis dan komputasional: penelitian ini tidak mengklaim
+menemukan karakteristik universal turbin, tetapi menunjukkan bagaimana
+dua parameter tersebut memengaruhi keluaran model tereduksi dengan
+parameter mekanis dan aturan perhitungan yang dijaga tetap.
+
+Tujuan khusus penelitian adalah: (1) membandingkan respons kecepatan
+sudut dan torsi aerodinamis untuk rotor 3, 4, dan 6 bilah; (2) mengamati
+perubahan kedua keluaran ketika kecepatan angin dinaikkan dari 5 menjadi
+7 dan 10 m/s; serta (3) menjelaskan perbedaan antara torsi puncak dan
+kecepatan sudut akhir berdasarkan momen inersia dan karakteristik
+koefisien torsi. Kontribusi penelitian berupa matriks simulasi yang
+terkontrol, penurunan model dinamika rotasi, dan pembahasan batas
+interpretasi hasil numerik.
+
+\textbf{II. LANDASAN TEORETIS DAN MODEL FISIKA}
+
+\emph{\textbf{A. Parameter dasar HAWT}}
+
+Untuk rotor berjari-jari R, luas sapuan rotor dinyatakan dengan A =
+\(\pi R²\). Kecepatan sudut rotor adalah \(\omega\) (rad/s), sedangkan
+kecepatan angin bebas adalah \(V\) (m/s). Tip-speed ratio (TSR), yaitu
+rasio kecepatan tangensial ujung bilah terhadap kecepatan angin,
+dinyatakan sebagai:
+
+\(\lambda\  = \ \omega R\ /\ V\) (1)
+
+Koefisien daya \(Cp\) menghubungkan daya aerodinamis yang diekstraksi
+dengan daya kinetik angin, \(Pw\  = \ ½\rho AV³\). Karena daya mekanik
+pada poros adalah Pa = τ\_aω, koefisien torsi dapat diturunkan dari
+hubungan \(Pa\  = \ ½\rho AV³CP\) dan \(\omega\  = \ \lambda V/R\).
+Untuk \(\lambda\  > \ 0\) diperoleh:
+
+\(C_{Q}(\lambda,N)\  = \ \frac{C_{P}(\lambda,N)}{\lambda}\ \) (2)
+
+Persamaan (2) menunjukkan bahwa koefisien torsi tidak dapat diperlakukan
+sebagai parameter yang bebas dari koefisien daya dan TSR. Hubungan daya
+dan torsi poros juga mengikuti \(P\  = \ \tau\omega\ \lbrack 4\rbrack.\)
+
+Dalam penelitian ini, \(N\) menyatakan banyaknya bilah pada satu rotor,
+bukan faktor pengali langsung pada nilai torsi. \(V\) adalah kecepatan
+angin bebas yang dianggap seragam pada bidang rotor. Nilai \(\omega\)
+merupakan keadaan dinamis rotor yang berubah terhadap waktu, sedangkan
+\(\lambda\) menjadi penghubung antara keadaan putaran dan kecepatan
+angin. Dengan demikian, perubahan \(V\) dapat mengubah skala torsi
+melalui \(V²\) sekaligus mengubah \(\lambda\) pada \(\omega\) tertentu.
+Dua pengaruh tersebut berlangsung bersamaan selama proses transien.
+
+\emph{\textbf{B. Torsi aerodinamis}}
+
+Dengan tekanan dinamis \(½\rho V²\), luas sapuan A, dan lengan momen
+karakteristik R, torsi aerodinamis rotor dituliskan sebagai:
+
+\(\tau_{a}\  = \ \frac{1}{2}\ \rho\ A\ V^{2}\ R\ C_{Q}(\lambda,N)\) (3)
+
+ρ adalah massa jenis udara (kg/m³), A luas sapuan (m²), V kecepatan
+angin (m/s), R jari-jari rotor (m), dan \(CQ\) koefisien torsi tanpa
+satuan. Dengan demikian satuan \(\tau a\) adalah \(kg \cdot m²/s²\) atau
+N·m. Pengaruh jumlah bilah N dimasukkan melalui kurva \(CQ(\lambda,N),\)
+bukan dengan mengalikan torsi secara langsung dengan N. Hal ini penting
+karena interaksi aerodinamis, solidity, dan karakteristik operasi
+membuat pengaruh bilah tidak selalu linear {[}1{]}, {[}2{]}.
+
+Untuk memperoleh kurva yang dapat dihitung, digunakan fungsi Gaussian
+parametrik:
+
+\(C_{Q}(\lambda,N)\  = \ C_{Q,max,N}\ exp\{ - \frac{1}{2}\ \left\lbrack \frac{\lambda\  - \ \lambda_{p,N}}{\sigma_{N}} \right\rbrack^{2}\}\)
+(4)
+
+Untuk simulasi, koefisien torsi direpresentasikan dengan fungsi Gaussian
+parametrik. Nilai C\textsubscript{Q},max, \(\lambda p\), dan \(\sigma\)
+ditetapkan berbeda untuk setiap konfigurasi sebagaimana dirangkum pada
+Tabel III. Fungsi ini digunakan sebagai model tereduksi untuk
+menghasilkan respons yang dapat dihitung; nilai parameter merupakan
+asumsi model dan bukan hasil pengukuran langsung atau data mentah yang
+didigitasi dari publikasi.
+
+\emph{\textbf{C. Momen inersia rotor}}
+
+Setiap bilah dimodelkan sebagai batang radial homogen dari jari-jari hub
+\(r_{h}\) sampai ujung rotor \(R\). Massa satu bilah adalah \(m_{b}\)
+dan panjang radialnya \(L\  = \ R\  - \ rh\). Dengan massa per satuan
+panjang \(\mu\  = \ \frac{m_{b}}{R\  - \ r_{h}}\), elemen massa adalah
+\(dm\  = \ \mu\ dr\). Momen inersia satu bilah terhadap sumbu rotor
+diperoleh dari integrasi \(dI\  = \ r^{2}\ dm\):
+
+\(I_{b}\  = \ \int_{r_{h}}^{R}{r^{2}\ dm}\  = \ \frac{m_{b}(R³\  - \ r_{h}³)}{3(R\  - \ r_{h})}\)
+(5)
+
+Momen inersia total rotor adalah penjumlahan inersia hub dan seluruh
+bilah:
+
+\(I_{N}\  = \ I_{hub}\  + \ N\ I_{b}\) (6)
+
+Persamaan (6) mengasumsikan massa dan geometri setiap bilah tidak
+berubah ketika jumlah bilah diubah. Oleh karena itu, momen inersia total
+meningkat bersama jumlah bilah. Pengaruh aerodinamis jumlah bilah
+dimasukkan melalui parameter kurva \(CQ(\lambda,N)\), bukan dengan
+mengalikan torsi secara langsung dengan N. Model tidak menggunakan
+kondisi menggelinding tanpa slip karena rotor berputar pada poros dan
+tidak bersentuhan dengan lintasan.
+
+Massa bilah m\textsubscript{b} pada model ini merupakan parameter tetap,
+bukan variabel bebas penelitian. Nilai yang sama dipakai pada
+konfigurasi 3, 4, dan 6 bilah sehingga perubahan I\textsubscript{N}
+hanya berasal dari perubahan jumlah bilah dalam asumsi geometri dan
+massa per bilah yang identik. Asumsi ini membuat rotor dengan jumlah
+bilah lebih banyak memiliki massa total bilah dan momen inersia lebih
+besar. Perbandingan ini tidak mewakili rancangan komersial yang mungkin
+mengubah bentuk, panjang, ketebalan, atau massa setiap bilah ketika
+jumlah bilah diubah.
+
+\emph{\textbf{D. Persamaan dinamika rotasi dan energi}}
+
+Hukum II Newton untuk rotasi menyatakan bahwa torsi eksternal bersih
+sama dengan momen inersia dikalikan percepatan sudut. Rugi mekanis
+disederhanakan menjadi torsi gesek konstan τ\textsubscript{f} dan
+redaman viskos bω. Persamaan gerak menjadi:
+
+Bentuk ini diperoleh dari \(\Sigma\tau\  = \ I\alpha\), dengan
+percepatan sudut \(\alpha\  = \ \frac{d\omega}{dt}\). Torsi penggerak
+adalah \(\tau_{a}\), sedangkan \(\tau_{f}\) dan \(b\omega\) melawan arah
+putaran. Karena itu, torsi bersih adalah
+\(\tau_{net}\  = \ \tau_{a}\  - \ \tau_{f}\  - \ b\omega\). Pembagian
+kedua ruas dengan \(I_{N}\) menghasilkan percepatan sudut:
+\(\frac{d\omega}{dt}\  = \ \frac{\tau_{a}(\omega,V,N)\  - \ \tau_{f}\  - \ b\omega}{I_{N}}\).
+Bentuk eksplisit tersebut merupakan fungsi yang dihitung berulang oleh
+integrator numerik. Model berlaku untuk rotor kaku dengan satu derajat
+kebebasan rotasi pada poros, parameter mekanis konstan, dan masukan
+angin konstan pada setiap satu simulasi.
+
+\(I_{N}\ \frac{d\omega}{dt}\  = \ \tau_{a}(\omega,V,N)\  - \ \tau_{f}\  - \ b\omega\)
+(7)
+
+Kecepatan sudut diubah menjadi putaran per menit (RPM) menggunakan:
+
+\(RPM\  = \ \frac{60\omega}{2\pi}\) (8)
+
+Energi kinetik rotasi dinyatakan \(K\  = \ \frac{1}{2}I_{N}\omega^{2}\).
+Dengan \(I_{N}\) konstan untuk satu konfigurasi, laju perubahan energi
+adalah \(dK/dt\  = \ \omega(\tau_{a}\  - \ \tau_{f}\  - \ b\omega)\).
+Pada keadaan tunak, \(\frac{d\omega}{dt}\  = \ 0\) sehingga
+\(\tau_{a}\  = \ \tau_{f}\  + \ b\omega\). Dalam hasil penelitian ini,
+nilai \(\omega(60\ s)\) pada akhir interval 60 s dilaporkan sebagai
+\(\omega(60\ s)\), bukan otomatis disebut kecepatan tunak. Torsi
+aerodinamis maksimum selama transien juga dibedakan dari torsi pada
+akhir interval. Model belum memasukkan torsi beban generator atau
+kontrol kecepatan.
+
+\includegraphics[width=5.85in,height=2.05879in]{./media/image1.png}
+
+Gbr. 1. Diagram blok model dinamika rotasi HAWT.
+
+\textbf{III. METODOLOGI PENELITIAN}
+
+\emph{\textbf{A. Objek, variabel, dan rancangan eksperimen numerik}}
+
+Objek penelitian adalah model rotor HAWT dengan konfigurasi N = 3, 4,
+dan 6 bilah serta kecepatan angin V = 5, 7, dan 10 m/s. Jumlah bilah dan
+kecepatan angin menjadi dua variabel bebas. Untuk setiap kombinasi,
+geometri rotor, massa jenis udara, massa setiap bilah, inersia hub,
+torsi gesek, redaman viskos, dan karakteristik kurva koefisien torsi
+dijaga tetap sesuai parameter model. Keluaran yang diamati adalah
+kecepatan sudut \(\omega(t)\), RPM sebagai besaran turunan, torsi
+aerodinamis τ\textsubscript{a}(t), kecepatan sudut pada t = 60 s, dan
+torsi aerodinamis maksimum selama interval simulasi.
+
+Rancangan faktorial sederhana tersebut menghasilkan sembilan kondisi:
+(N,V) = (3,5), (4,5), (6,5), (3,7), (4,7), (6,7), (3,10), (4,10), dan
+(6,10), dengan satuan V dalam m/s. Pada satu kelompok perbandingan,
+kecepatan angin dibuat sama dan jumlah bilah diubah. Pada kelompok
+perbandingan lainnya, jumlah bilah ditinjau pada semua tingkat kecepatan
+angin. Durasi, langkah waktu, kondisi awal, geometri, parameter mekanis,
+dan parameterisasi C\textsubscript{Q} tidak diubah antarpercobaan.
+Pengendalian ini diperlukan agar selisih keluaran dapat dikaitkan dengan
+dua variabel bebas yang sedang dikaji.
+
+\includegraphics[width=5.85in,height=2.11956in]{./media/image2.png}
+
+Gbr. 2. Skema konseptual konfigurasi rotor 3, 4, dan 6 bilah.
+
+\textbf{TABEL I. VARIABEL PENELITIAN DAN KONDISI SIMULASI}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1635}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3199}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4906}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Jenis}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Variabel}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Nilai/keterangan}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bebas & Jumlah bilah, N & 3; 4; 6 bilah \\
+Bebas & Kecepatan angin, V & 5; 7; 10 m/s \\
+Kontrol & Durasi; time step & 60 s; 0,01 s \\
+Kontrol & ρ, R, r\textsubscript{h}, m\textsubscript{b},
+I\textsubscript{hub}, τ\textsubscript{f}, b & Tetap sesuai Tabel II \\
+Terikat & ω(t), τ\textsubscript{a}(t) & rad/s; N·m \\
+\end{longtable}
+}
+
+\emph{\textbf{B. Parameter simulasi dan asal nilai}}
+
+Rotor acuan menggunakan jari-jari R = 1,00 m dan jari-jari hub
+r\textsubscript{h} = 0,13 m. Kecepatan angin divariasikan pada 5, 7, dan
+10 m/s, dengan durasi 60 s dan langkah waktu tetap 0,01 s untuk setiap
+simulasi. Massa bilah, inersia hub, torsi gesek, serta redaman viskos
+tidak tersedia sebagai satu set data terukur untuk rotor acuan; oleh
+sebab itu, nilai tersebut diperlakukan sebagai asumsi komputasi yang
+dinyatakan secara eksplisit pada Tabel II.
+
+Kondisi awal setiap simulasi adalah rotor diam, yaitu
+\(\omega(0)\  = \ 0\ rad/s\). Kecepatan angin diperlakukan konstan
+selama satu run, bukan sebagai sinyal turbulen atau perubahan angin
+terhadap waktu. Oleh sebab itu, istilah respons transien pada makalah
+ini merujuk pada proses percepatan rotor dari keadaan awal hingga akhir
+interval 60 s setelah diberi masukan angin konstan. Angka pada Tabel II
+perlu dibaca sebagai parameter model; khusus \(m_{b}\), \(I_{hub}\),
+\(\tau_{f}\) dan \(b\), dokumen menyatakannya sebagai asumsi komputasi,
+bukan hasil pengukuran prototipe.
+
+\textbf{TABEL II. PARAMETER FISIK DAN SETELAN NUMERIK}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2064}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1779}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1637}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4270}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Parameter}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Nilai}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Satuan}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Asal/status}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ρ & 1,225 & kg/m³ & Nilai referensi model \\
+R & 1,00 & m & Geometri {[}3{]} \\
+r\textsubscript{h} & 0,13 & m & Geometri {[}3{]} \\
+m\textsubscript{b} & 0,50 & kg/bilah & Asumsi model \\
+I\textsubscript{hub} & 0,20 & kg·m² & Asumsi model \\
+τ\textsubscript{f} & 0,35 & N·m & Asumsi model \\
+b & 0,06 & N·m·s & Asumsi model \\
+T; Δt & 60; 0,01 & s & Setelan simulasi \\
+\end{longtable}
+}
+
+\emph{\textbf{C. Parameterisasi koefisien torsi}}
+
+Parameter kurva koefisien torsi yang dipakai oleh program Python
+ditetapkan langsung untuk ketiga konfigurasi yang disimulasikan. Untuk N
+= 3 digunakan C\textsubscript{Q},max = 0,085, λ\textsubscript{p} = 4,80,
+dan σ = 2,20; untuk N = 4 digunakan 0,0975, 4,275, dan 1,925; sedangkan
+untuk N = 6 digunakan 0,127, 2,80, dan 1,45. Parameter ini
+merepresentasikan asumsi bentuk kurva dalam model tereduksi, bukan data
+pengukuran turbin aktual.
+
+Koefisien torsi dihitung pada setiap langkah simulasi berdasarkan
+tip-speed ratio saat itu. Karena C\textsubscript{Q} berubah terhadap ω,
+torsi aerodinamis juga berubah selama rotor berakselerasi. Penggunaan
+parameter kurva yang berbeda untuk setiap N merupakan cara model
+memasukkan perubahan karakteristik aerodinamis akibat konfigurasi bilah;
+pengaruh tersebut tidak diasumsikan linear terhadap jumlah bilah.
+
+Pada fungsi Gaussian tersebut, C\textsubscript{Q},max,N menentukan
+tinggi puncak kurva, λ\textsubscript{p},N menentukan posisi puncak pada
+sumbu λ, dan σ\textsubscript{N} mengatur lebar kurva. Ketika rotor mulai
+berputar, ω dan λ berubah sehingga titik operasi bergerak di sepanjang
+kurva C\textsubscript{Q}. Akibatnya, torsi aerodinamis tidak hanya
+ditentukan oleh \(V²\), tetapi juga oleh nilai C\textsubscript{Q} pada λ
+sesaat. Parameter kurva yang berbeda untuk tiap N adalah cara pemodelan
+yang dipilih untuk membedakan karakteristik konfigurasi. Karena
+parameter tersebut merupakan asumsi, urutan hasil harus ditafsirkan
+sebagai konsekuensi parameterisasi ini dan tidak boleh langsung
+digeneralisasi sebagai peringkat semua turbin 3, 4, atau 6 bilah.
+
+\textbf{TABEL III. PARAMETER KURVA KOEFISIEN TORSI}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0856}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1783}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1497}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1070}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1783}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2781}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{N}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{C\textsubscript{Q},max}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{$\lambda$\textsubscript{p}}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{σ}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{V (m/s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Status}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+3 & 0,085 & 4,800 & 2,200 & 5; 7; 10 & Asumsi model \\
+4 & 0,0975 & 4,275 & 1,925 & 5; 7; 10 & Asumsi model \\
+6 & 0,127 & 2,800 & 1,450 & 5; 7; 10 & Asumsi model \\
+\end{longtable}
+}
+
+Catatan: seluruh parameter kurva pada Tabel III merupakan setelan model
+yang digunakan sama pada Python dan MATLAB. Nilai absolutnya belum
+dikalibrasi terhadap pengukuran rotor tertentu. Dengan demikian,
+interpretasi hasil dibatasi pada respons model dengan parameter
+tersebut.
+
+\emph{\textbf{D. Algoritma integrasi dan keterulangan}}
+
+Persamaan (7) ditulis sebagai
+\(\frac{d\omega}{dt}\  = \ f(\omega;\ N,\ V)\), dengan kondisi awal
+\(\omega(0)\  = \ 0\ rad/s\). Integrasi utama dilakukan menggunakan RK4
+dengan langkah waktu tetap \(\Delta t\  = \ 0,01\ s\) selama 60 s. Pada
+setiap langkah, program menghitung tip-speed ratio, koefisien torsi,
+torsi aerodinamis, torsi hambatan, percepatan sudut, dan kecepatan
+sudut. Simulasi dijalankan untuk N = 3, 4, dan 6 pada setiap nilai V =
+5, 7, dan 10 m/s. Dengan demikian, sembilan kombinasi N--V dibandingkan,
+sedangkan parameter model lainnya dipertahankan.
+
+\(k_{1}\  = \ f(\omega_{k});\ \ \ k_{2}\  = \ f\left( \omega_{k}\  + \ \frac{\Delta t\ k_{1}}{2} \right)\)
+(9)
+
+\(k_{3}\  = \ f\left( \omega_{k}\  + \ \frac{\Delta t\ k_{2}}{2} \right);\ \ \ k_{4}\  = \ f\left( \omega_{k}\  + \ \Delta t\ k_{3} \right)\)
+(10)
+
+\(\omega_{k + 1}\  = \ \omega_{k}\  + \ \frac{\Delta t}{6}\left( k_{1}\  + \ 2k_{2}\  + \ 2k_{3}\  + \ k_{4} \right)\)
+(11)
+
+Program utama menggunakan Python pada file GUI\_Coba.py. Antarmuka
+Tkinter menyediakan masukan jumlah bilah, kecepatan angin, durasi, dan
+time step serta tombol Single Simulation dan Compare All Blades. Python
+menyelesaikan persamaan dengan RK4 dan mengekspor deret waktu ke CSV;
+GNUplot dipanggil dari Python untuk menampilkan grafik kecepatan sudut
+dan torsi. MATLAB menjalankan persamaan dinamika rotasi dengan ode45
+sebagai pembanding numerik. Data hasil pada makalah ini mencakup tiga
+tingkat kecepatan angin (5, 7, dan 10 m/s) untuk tiga konfigurasi bilah
+(3, 4, dan 6 bilah).
+
+Urutan komputasi pada satu langkah dapat diringkas sebagai berikut:
+membaca N dan V; menghitung I\textsubscript{N}; menggunakan ω saat ini
+untuk memperoleh λ; menghitung C\textsubscript{Q} dari kurva
+konfigurasi; menghitung τ\textsubscript{a}; mengurangkan
+τ\textsubscript{f} dan bω; lalu memperbarui ω dengan RK4. Proses
+tersebut diulang sampai waktu mencapai 60 s. Untuk setiap kombinasi,
+data waktu, ω(t), dan τ\textsubscript{a}(t) menjadi dasar grafik serta
+ringkasan nilai akhir atau maksimum. Jika pengujian diulang, masukan dan
+parameter tetap harus dicatat sehingga sembilan kombinasi dapat
+direproduksi dengan setelan yang sama.
+
+\textbf{IV. HASIL SIMULASI DAN PEMBAHASAN}
+
+\emph{\textbf{A. Momen inersia konfigurasi rotor}}
+
+Dari Persamaan (5), momen inersia satu bilah adalah
+\(0,19115\ kg \cdot m²\). Dengan \(I_{hub}\  = \ 0,20\ kg \cdot m²\),
+persamaan (6) menghasilkan \(I_{N}\  = \ 0,77345\ kg \cdot m²\) untuk 3
+bilah, \(0,96460\ kg \cdot m²\) untuk 4 bilah, dan
+\(1,34690\ kg \cdot m²\) untuk 6 bilah. Nilai konfigurasi enam bilah
+sekitar 74,14\% lebih besar daripada konfigurasi tiga bilah. Perubahan
+inersia ini memengaruhi percepatan sudut karena
+\(\alpha\  = \ \frac{\tau_{net}}{I_{N}}\); pada torsi bersih yang sama,
+inersia lebih besar menghasilkan percepatan lebih kecil.
+
+\emph{\textbf{B. Respons transien pada kecepatan angin 5 m/s}}
+
+\includegraphics[width=5.85in,height=3.64197in]{./media/image3.png}
+
+Gbr. 3. Perbandingan respons kecepatan sudut dan torsi aerodinamis
+terhadap waktu pada V = 5 m/s menggunakan Python--GNUplot.
+
+Pada V = 5 m/s, hasil Python menunjukkan ω(60 s) sebesar 15,2671 rad/s
+untuk 3 bilah, 32,7432 rad/s untuk 4 bilah, dan 25,1793 rad/s untuk 6
+bilah. Nilai tersebut setara dengan 145,79 rpm, 312,67 rpm, dan 240,44
+rpm. Urutan hasil memperlihatkan bahwa konfigurasi 4 bilah menghasilkan
+kecepatan sudut akhir tertinggi, diikuti 6 bilah dan 3 bilah. Kurva 3
+bilah masih meningkat hingga akhir jendela 60 s, sehingga nilai akhirnya
+tidak boleh ditafsirkan sebagai keadaan tunak yang telah tercapai.
+
+\includegraphics[width=5.85in,height=3.38489in]{./media/image4.png}
+
+Gbr. 4. Perbandingan torsi aerodinamis Python RK4 dan MATLAB ode45 untuk
+konfigurasi 3, 4, dan 6 bilah pada V = 5 m/s.
+
+Torsi aerodinamis maksimum dalam interval 0--60 s adalah
+\(2,9837\ N \cdot m\) untuk 3 bilah, \(4,6903\ N \cdot m\ \)untuk 4
+bilah, dan \(6,1094\ N \cdot m\) untuk 6 bilah. Dengan demikian, torsi
+maksimum meningkat menurut konfigurasi bilah pada parameterisasi model
+ini. Puncak torsi 6 bilah tampak lebih awal dalam transien, sedangkan
+torsi 4 bilah mencapai puncak pada bagian akhir interval. Untuk 3 bilah,
+torsi masih meningkat sampai mendekati akhir interval, sehingga nilai
+maksimum yang dilaporkan terjadi pada batas waktu pengamatan. Torsi
+maksimum transien tidak sama dengan torsi bersih maupun torsi poros
+berbeban.
+
+\emph{\textbf{B. Perbandingan konfigurasi jumlah bilah pada kondisi
+tetap}}
+
+Tabel IV merangkum tiga simulasi yang dilakukan pada kondisi angin tetap
+5 m/s, durasi 60 s, dan time step 0,01 s. Momen inersia meningkat dari
+0,77345 kg·m² untuk 3 bilah menjadi 1,34690 kg·m² untuk 6 bilah. Namun,
+kecepatan sudut akhir tidak berubah secara monoton terhadap jumlah
+bilah: 4 bilah menghasilkan nilai tertinggi. Hal ini menunjukkan bahwa
+respons merupakan hasil gabungan momen inersia dan karakteristik kurva
+torsi aerodinamis, bukan akibat inersia saja.
+
+\textbf{TABEL IV. RINGKASAN HASIL SIMULASI PYTHON PADA V = 5 m/s}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0784}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0998}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1640}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2139}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1497}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2710}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{N}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{V (m/s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{I\textsubscript{N} (kg·m²)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{ω(60 s) (rad/s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{RPM(60 s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{$\tau$\textsubscript{a},max (N·m)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+3 & 5 & 0,77345 & 15,2671 & 145,79 & 2,9837 \\
+4 & 5 & 0,96460 & 32,7432 & 312,67 & 4,6903 \\
+6 & 5 & 1,34690 & 25,1793 & 240,44 & 6,1094 \\
+\end{longtable}
+}
+
+\includegraphics[width=5.85in,height=3.64482in]{./media/image5.png}
+
+Gbr. 5. Respons kecepatan sudut tiga konfigurasi bilah hasil
+penyelesaian MATLAB ode45 pada V = 5 m/s.
+
+\includegraphics[width=5.85in,height=4.61477in]{./media/image6.png}
+
+Gbr. 6. Tampilan GUI Python Tkinter yang menjalankan simulasi
+perbandingan dan menampilkan ringkasan keluaran.
+
+Berdasarkan Tabel IV dan Gambar 3--5, konfigurasi 4 bilah menghasilkan
+ω(60 s) sekitar 114,47\% lebih tinggi daripada konfigurasi 3 bilah.
+Konfigurasi 6 bilah menghasilkan ω(60 s) sekitar 64,93\% lebih tinggi
+daripada 3 bilah. Sebaliknya, torsi maksimum konfigurasi 6 bilah sekitar
+104,76\% lebih tinggi daripada 3 bilah, sedangkan torsi maksimum 4 bilah
+sekitar 57,20\% lebih tinggi. Perbedaan ini memperlihatkan bahwa
+konfigurasi dengan torsi puncak terbesar tidak harus menghasilkan
+kecepatan sudut akhir terbesar. Persentase tersebut hanya berlaku untuk
+keluaran model pada V = 5 m/s dan parameter yang digunakan.
+
+\emph{\textbf{C. Pengaruh variasi kecepatan angin}}
+
+Eksperimen kedua dilakukan dengan mengubah kecepatan angin menjadi 5, 7,
+dan 10 m/s, sementara jumlah bilah dibandingkan pada 3, 4, dan 6 bilah.
+Pada setiap perbandingan, durasi 60 s, time step 0,01 s, geometri,
+parameter mekanis, dan parameter kurva C\textsubscript{Q} dipertahankan.
+Rancangan ini membentuk matriks sembilan kombinasi sehingga pengaruh
+jumlah bilah dan kecepatan angin dapat diamati secara terpisah.
+
+\textbf{TABEL V. RINGKASAN HASIL SIMULASI PYTHON UNTUK VARIASI KECEPATAN
+ANGIN}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0855}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1140}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2636}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2066}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3063}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{N}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{V (m/s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{ω(60 s) (rad/s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{RPM(60 s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{$\tau$\textsubscript{a},max (N·m)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+3 & 5 & 15,2671 & 145,79 & 2,9837 \\
+4 & 5 & 32,7432 & 312,67 & 4,6903 \\
+6 & 5 & 25,1793 & 240,44 & 6,1094 \\
+3 & 7 & 53,2665 & 508,66 & 8,0144 \\
+4 & 7 & 49,2069 & 469,89 & 9,1930 \\
+6 & 7 & 37,3584 & 356,75 & 11,9744 \\
+3 & 10 & 81,2378 & 775,76 & 16,3559 \\
+4 & 10 & 74,4882 & 711,31 & 18,7612 \\
+6 & 10 & 56,1380 & 536,08 & 24,4376 \\
+\end{longtable}
+}
+
+Tabel V menunjukkan bahwa peningkatan kecepatan angin menaikkan ω(60 s)
+pada ketiga konfigurasi bilah. Dari 5 menjadi 10 m/s, ω(60 s) meningkat
+432,11\% untuk 3 bilah, 127,49\% untuk 4 bilah, dan 122,95\% untuk 6
+bilah. Konfigurasi dengan ω(60 s) tertinggi berubah: 4 bilah pada 5 m/s,
+kemudian 3 bilah pada 7 dan 10 m/s. Sebaliknya, torsi aerodinamis
+maksimum tertinggi pada ketiga kecepatan selalu diperoleh konfigurasi 6
+bilah, yaitu 6,1094; 11,9744; dan 24,4376 N·m.
+
+Perbandingan pada setiap tingkat kecepatan memperlihatkan bahwa
+konfigurasi dengan kecepatan sudut akhir tertinggi tidak selalu sama.
+Pada 5 m/s, nilai tertinggi diperoleh rotor 4 bilah (32,7432 rad/s);
+pada 7 m/s, rotor 3 bilah menjadi tertinggi (53,2665 rad/s); dan pada 10
+m/s, rotor 3 bilah tetap tertinggi (81,2378 rad/s). Sebaliknya, torsi
+aerodinamis maksimum tertinggi pada ketiga tingkat kecepatan selalu
+diperoleh rotor 6 bilah. Dengan demikian, dua keluaran penelitian
+memberikan informasi berbeda: ω(60 s) menggambarkan keadaan putaran pada
+akhir waktu pengamatan, sedangkan τ\textsubscript{a},max menunjukkan
+nilai torsi aerodinamis terbesar yang sempat muncul selama seluruh
+transien.
+
+Secara fisis, faktor V² pada Persamaan (3) membuat skala torsi
+aerodinamis meningkat ketika kecepatan angin bertambah. Dari 5 menjadi
+10 m/s, τ\textsubscript{a},max meningkat 448,18\% untuk 3 bilah, 300\%
+untuk 4 bilah, dan 300\% untuk 6 bilah. Kenaikan sekitar empat kali pada
+4 dan 6 bilah sejalan dengan pengaruh V² ketika puncak kurva
+C\textsubscript{Q} telah tercapai. Kenaikan yang lebih besar pada 3
+bilah terjadi karena pada 5 m/s konfigurasi ini belum mencapai puncak
+kurva C\textsubscript{Q} dalam jendela 60 s, sedangkan pada 10 m/s
+puncak tersebut tercapai. Respons aktual juga bergantung pada perubahan
+tip-speed ratio dan C\textsubscript{Q} selama rotor berakselerasi.
+Konfigurasi 6 bilah memiliki C\textsubscript{Q},max terbesar dalam
+parameterisasi, sehingga menghasilkan torsi puncak terbesar, tetapi
+inersia total yang lebih besar dan karakteristik kurva torsi membuat
+ω(60 s)-nya tidak menjadi yang tertinggi.
+
+Kenaikan kecepatan angin juga tidak menghasilkan persentase perubahan
+yang identik pada setiap konfigurasi. Hal ini wajar dalam model karena
+kenaikan V mengubah faktor V² pada persamaan torsi sekaligus mengubah
+\(\lambda\  = \ \omega R/V\). Perubahan λ dapat mendekatkan atau
+menjauhkan titik operasi dari λ\textsubscript{p},N sehingga
+C\textsubscript{Q} ikut berubah. Oleh karena itu, penjelasan hasil tidak
+cukup hanya menyatakan bahwa angin lebih cepat menghasilkan torsi lebih
+besar; perlu diperhatikan pula bentuk kurva koefisien torsi dan respons
+ω(t) sepanjang simulasi.
+
+\includegraphics[width=5.85in,height=3.65054in]{./media/image7.png}
+
+Gbr. 7. Respons kecepatan sudut dan torsi aerodinamis hasil
+Python--GNUplot pada V = 5 m/s.
+
+\includegraphics[width=5.85in,height=3.65339in]{./media/image8.png}
+
+Gbr. 8. Respons kecepatan sudut dan torsi aerodinamis hasil
+Python--GNUplot pada V = 7 m/s.
+
+\includegraphics[width=5.85in,height=3.65625in]{./media/image9.png}
+
+Gbr. 9. Respons kecepatan sudut dan torsi aerodinamis hasil
+Python--GNUplot pada V = 10 m/s.
+
+\emph{\textbf{D. Verifikasi numerik dan batas validasi}}
+
+Verifikasi numerik dilakukan dengan menyelesaikan persamaan dinamika
+rotasi yang sama menggunakan MATLAB ode45. Pada Gbr. 4, kurva torsi
+Python RK4 dan MATLAB ode45 berimpit secara visual untuk masing-masing
+konfigurasi bilah. Gbr. 5 memperlihatkan respons kecepatan sudut MATLAB
+dengan urutan keluaran yang konsisten terhadap hasil Python pada Gbr. 3.
+Bukti yang tersedia pada dokumentasi simulasi berupa perbandingan kurva.
+Kesesuaian dua solver menunjukkan konsistensi numerik, bukan validasi
+eksperimental terhadap rotor nyata.
+
+Perbandingan RK4 dan ode45 merupakan pemeriksaan silang numerik karena
+kedua perangkat lunak menyelesaikan persamaan model yang sama dengan
+pendekatan integrasi berbeda. Pemeriksaan visual bahwa kurva berimpit
+mendukung konsistensi bentuk respons, tetapi belum memberikan ukuran
+selisih numerik.
+
+Batasan model meliputi: (1) kurva C\textsubscript{Q} berbentuk Gaussian
+dan nilai parameternya merupakan asumsi; (2) massa bilah, inersia hub,
+torsi gesek, dan redaman viskos belum diukur; (3) kecepatan angin hanya
+diuji pada tiga nilai diskret, yaitu 5, 7, dan 10 m/s, sehingga hasil
+tidak mewakili seluruh rentang operasi; (4) aliran dianggap seragam dan
+tunak; serta (5) model belum mencakup turbulensi, yaw, wake antarbilah,
+deformasi bilah, kontrol pitch, gearbox, dan torsi beban generator.
+Eksperimen numerik kini mencakup dua parameter bebas, yaitu jumlah bilah
+(3, 4, dan 6) serta kecepatan angin (5, 7, dan 10 m/s), dengan parameter
+lainnya dijaga tetap. Pemenuhan variasi ini mendukung analisis kriteria
+eksperimen numerik, tetapi belum menggantikan kebutuhan validasi
+terhadap pengukuran rotor nyata.
+
+Selain itu, uji konvergensi langkah waktu belum ditampilkan sebagai
+hasil kuantitatif. Uji tersebut dapat dilakukan dengan mengulang
+simulasi menggunakan
+\(\Delta t\  = \ 0,01\ s;\ 0,005\ s;\ dan\ 0,0025\ s\), kemudian
+membandingkan \(\omega(60\ s)\) dan \(\tau_{a},max\). Angka hasil uji
+tidak boleh ditulis sebagai temuan sebelum simulasi benar-benar
+dijalankan. Dengan demikian, status verifikasi dalam naskah ini dibatasi
+pada pembandingan solver yang terdokumentasi dan pemeriksaan visual
+kurva.
+
+\textbf{V. KAITAN INSTRUMENTASI DAN IMPLEMENTASI PERANGKAT LUNAK}
+
+\emph{\textbf{A. Rantai pengukuran yang diusulkan}}
+
+Untuk menguji model secara fisik, kecepatan angin diukur menggunakan
+anemometer yang ditempatkan di hulu rotor dan dijauhkan dari gangguan
+wake. Kecepatan sudut dapat diukur menggunakan incremental optical
+encoder yang dipasang pada poros; frekuensi pulsa dikonversi menjadi RPM
+dan rad/s. Torsi poros dapat diukur menggunakan rotary torque transducer
+berbasis strain gauge yang dihubungkan ke pengondisi sinyal jembatan
+Wheatstone dan sistem akuisisi data (DAQ). Waktu pencuplikan ketiga
+kanal perlu disinkronkan agar ω(t), τ(t), dan V(t) dapat dibandingkan.
+
+Rantai pengukuran yang diusulkan dimulai dari besaran masukan dan
+keluaran yang relevan terhadap model. Anemometer menghasilkan data V
+sebagai masukan model; encoder menghasilkan pulsa yang digunakan untuk
+memperoleh kecepatan putar poros; dan transduser torsi menghasilkan
+sinyal yang dikonversi menjadi torsi poros. Ketiga sinyal perlu diberi
+cap waktu yang sama atau disinkronkan oleh DAQ agar hubungan antara
+masukan angin dan respons rotor dapat dianalisis. Pengukuran ini
+merupakan rancangan validasi eksperimen di masa berikutnya, bukan bukti
+bahwa pengujian fisik telah dilakukan dalam penelitian numerik ini.
+
+\includegraphics[width=5.85in,height=1.95395in]{./media/image10.png}
+
+Gbr. 10. Rantai pengukuran instrumentasi yang diusulkan.
+
+Sebagai contoh rancangan resolusi, encoder 1024 pulsa per putaran dengan
+jendela hitung 0,1 s memiliki perubahan satu-pulsa ekuivalen
+\(\Delta\omega\  = \ \frac{2\pi}{1024\  \times \ 0,1}\  = \ 0,0614\ rad/s\)
+atau sekitar 0,586 rpm. Angka tersebut hanya perhitungan resolusi
+teoritis; resolusi aktual bergantung pada metode decoding, frekuensi
+pencuplikan, dan spesifikasi encoder. Untuk transduser torsi, resolusi
+tidak ditentukan tanpa datasheet, rentang ukur, faktor kalibrasi, dan
+resolusi ADC. Bias yang perlu diperiksa mencakup eksentrisitas encoder,
+pulsa terlewat, getaran poros, drift suhu strain gauge, ketidakselarasan
+kopling, dan rugi bantalan.
+
+Untuk encoder inkremental, resolusi sudut satu pulsa adalah
+\(\frac{2\pi}{P}\) rad jika P menyatakan jumlah pulsa efektif per
+putaran. Dengan jendela hitung \(\Delta tg\), perubahan kecepatan yang
+teramati per satu pulsa setara dengan \(\frac{2\pi}{P\Delta t\_ g}\).
+Pemilihan jendela yang lebih panjang memperhalus estimasi pada putaran
+rendah, tetapi mengurangi kecepatan respons pengukuran. Sebaliknya,
+jendela yang lebih pendek mempercepat pembaruan namun lebih rentan
+terhadap kuantisasi pulsa. Karena itu, pemilihan encoder dan metode
+penghitungan pulsa harus mempertimbangkan rentang RPM yang diprediksi
+model.
+
+Transduser pada poros mengukur torsi yang ditransmisikan pada lokasi
+pemasangan, yang tidak selalu identik dengan torsi aerodinamis rotor.
+Estimasi τ\textsubscript{a} dari pengukuran perlu mempertimbangkan torsi
+percepatan I\textsubscript{Nα}, rugi gesek, redaman, serta torsi beban
+generator. Oleh karena itu, kalibrasi torsi dan karakterisasi rugi
+mekanis menjadi tahap penting sebelum membandingkan data eksperimen
+dengan keluaran model.
+
+\emph{\textbf{B. Implikasi, batas penggunaan, dan pekerjaan lanjutan}}\\
+Hasil simulasi dapat digunakan untuk memahami hubungan antara masukan
+angin, karakteristik aerodinamis, momen inersia, dan respons putaran.
+Namun, model belum cukup untuk menentukan desain turbin terbaik secara
+umum karena belum memasukkan kurva aerodinamika hasil pengukuran,
+turbulensi, yaw, interaksi wake, beban generator, dan kendali pitch.
+Pengembangan berikutnya perlu memvalidasi parameter C\textsubscript{Q}
+terhadap data rotor, mengukur rugi mekanis, menghitung galat numerik
+dari data deret waktu, dan membandingkan hasil model dengan pengukuran
+anemometer, encoder, serta transduser torsi. Rekomendasi desain baru
+dapat dibuat setelah indikator seperti daya poros, efisiensi, beban
+struktur, dan kondisi operasi turut dianalisis.
+
+Program Python GUI\_Coba.py memisahkan antarmuka dan perhitungan model
+secara konseptual: Tkinter mengatur input dan menampilkan ringkasan,
+fungsi dinamika melakukan integrasi RK4, dan GNUplot menerima data CSV
+untuk memvisualisasikan respons waktu. Tombol Compare All Blades
+menjalankan N = 3, 4, dan 6 pada kecepatan angin yang dipilih.
+Eksperimen numerik diulang pada V = 5, 7, dan 10 m/s, sedangkan durasi,
+time step, geometri, dan parameter model lain tetap. File
+simulation\_compare.csv menjadi keluaran time-series untuk konfigurasi
+yang dijalankan. Verifikasi MATLAB yang dibahas pada bagian sebelumnya
+merupakan pemeriksaan konsistensi numerik pada kondisi yang
+didokumentasikan; kesimpulannya tidak dianggap sebagai validasi
+eksperimental.
+
+Agar berkas komputasi dapat diperiksa pihak lain, paket akhir sebaiknya
+menyertakan GUI\_Coba.py yang benar-benar digunakan, berkas keluaran CSV
+dari sembilan kombinasi, gambar grafik yang dihasilkan, versi Python dan
+pustaka yang diperlukan, serta petunjuk menjalankan program. Petunjuk
+minimal perlu menjelaskan cara memilih N dan V, menjalankan simulasi
+tunggal, menjalankan perbandingan seluruh bilah pada satu V, lokasi
+penyimpanan CSV, dan cara mengulangi tiga tingkat V. Daftar ini
+merupakan kelengkapan dokumentasi yang perlu disertakan pada
+pengumpulan; naskah ini tidak menyatakan bahwa semua berkas tersebut
+otomatis tersedia hanya karena nama berkas disebutkan.
+
+\textbf{VI. KESIMPULAN}
+
+Simulasi numerik HAWT dilakukan dengan dua parameter bebas, yaitu jumlah
+bilah 3, 4, dan 6 serta kecepatan angin 5, 7, dan 10 m/s, selama 60 s
+dengan time step Python 0,01 s. Pada V = 5 m/s, kecepatan sudut akhir
+tertinggi diperoleh konfigurasi 4 bilah sebesar 32,7432 rad/s, sedangkan
+torsi maksimum tertinggi diperoleh konfigurasi 6 bilah sebesar 6,1094
+N·m. Ketika kecepatan angin meningkat menjadi 7 dan 10 m/s, kecepatan
+sudut akhir tertinggi bergeser ke konfigurasi 3 bilah, masing-masing
+53,2665 dan 81,2378 rad/s. Pada kedua kondisi tersebut, konfigurasi 6
+bilah tetap menghasilkan torsi maksimum tertinggi, yaitu 11,9744 dan
+24,4376 N·m.
+
+Peningkatan kecepatan angin dari 5 menjadi 10 m/s menaikkan kecepatan
+sudut akhir pada seluruh konfigurasi, dengan kenaikan terbesar pada 3
+bilah sebesar 432,11\%. Torsi maksimum juga meningkat pada seluruh
+konfigurasi, sejalan dengan faktor V² pada model torsi aerodinamis dan
+perubahan tip-speed ratio selama transien. Hasil menunjukkan bahwa
+konfigurasi dengan torsi puncak tertinggi tidak selalu menghasilkan
+kecepatan sudut akhir tertinggi. Perbandingan Python RK4 dan MATLAB
+ode45 pada kondisi yang didokumentasikan merupakan pemeriksaan
+konsistensi numerik dan belum membuktikan akurasi terhadap turbin nyata.
+Hasil tetap dibatasi pada rentang variasi dan asumsi model yang
+digunakan; pekerjaan lanjutan perlu mengukur karakteristik bilah dan
+rugi mekanis, dan memperoleh kurva aerodinamika terkalibrasi.
+
+Secara keseluruhan, hasil memperlihatkan adanya interaksi antara jumlah
+bilah dan kecepatan angin dalam keluaran model: konfigurasi dengan ω(60
+s) tertinggi berubah menurut V, sedangkan konfigurasi dengan
+τ\textsubscript{a},max tertinggi tetap 6 bilah pada tiga kondisi yang
+diuji. Temuan ini menegaskan bahwa pemilihan konfigurasi tidak dapat
+didasarkan pada satu indikator saja. Untuk model dan parameter yang
+digunakan, konfigurasi yang menghasilkan torsi puncak terbesar belum
+tentu menghasilkan putaran akhir terbesar. Kesimpulan ini hanya berlaku
+pada model tereduksi, rentang N = 3, 4, 6, V = 5, 7, 10 m/s, serta
+asumsi parameter yang dijelaskan dalam naskah.
+
+\textbf{DAFTAR PUSTAKA}
+
+{[}1{]} A. Eltayesh, F. Castellani, M. Burlando, M. B. Hanna, A. S.
+Huzayyin, H. M. El-Batsh, and M. Becchetti, ``Experimental and numerical
+investigation of the effect of blade number on the aerodynamic
+performance of a small-scale horizontal axis wind turbine,'' Alexandria
+Engineering Journal, vol. 60, no. 4, pp. 3931--3944, 2021, doi:
+10.1016/j.aej.2021.02.048.
+
+{[}2{]} M. Vedovelli, A. Eltayesh, F. Natili, and F. Castellani,
+``Experimental and numerical investigation of the effect of blades
+number on the dynamic response of a small horizontal-axis wind
+turbine,'' Energies, vol. 15, no. 23, Art. no. 9134, 2022, doi:
+10.3390/en15239134.
+
+{[}3{]} A. Eltayesh, M. B. Hanna, F. Castellani, A. S. Huzayyin, H. M.
+El-Batsh, M. Burlando, and M. Becchetti, ``Effect of wind tunnel
+blockage on the performance of a horizontal axis wind turbine with
+different blade number,'' Energies, vol. 12, no. 10, Art. no. 1988,
+2019, doi: 10.3390/en12101988.
+
+{[}4{]} A. K. Pamososuryo, Y. Liu, T. G. Hovgaard, R. Ferrari, and J. W.
+van Wingerden, ``Individual pitch control by convex economic model
+predictive control for wind turbine side-side tower load alleviation,''
+Journal of Physics: Conference Series, vol. 2265, no. 3, Art. no.
+032071, 2022, doi: 10.1088/1742-6596/2265/3/032071.
+
+\end{document}
